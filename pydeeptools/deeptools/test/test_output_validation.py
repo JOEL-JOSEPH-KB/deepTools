@@ -36,3 +36,11 @@ def test_missing_intermediate_directory(tmp_path):
     with TestCase().assertRaises(argparse.ArgumentTypeError):
         writableFile(str(output))
     assert output.is_symlink()
+
+
+def test_new_output_is_not_created_during_validation(tmp_path):
+    from unittest.mock import patch
+
+    output = tmp_path / "counts.tsv"
+    with patch("builtins.open", side_effect=AssertionError):
+        assert writableFile(str(output)) == str(output)

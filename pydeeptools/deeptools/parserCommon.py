@@ -431,8 +431,10 @@ def writableFile(string):
                 if not os.path.islink(target):
                     break
                 target = os.path.join(os.path.dirname(target), os.readlink(target))
-            open(target, 'x').close()
-            os.remove(target)
+            # Never create or unlink a user-selected name during validation.
+            parent, name = os.path.split(target)
+            if not name or not os.access(parent or '.', os.W_OK | os.X_OK):
+                raise
     except Exception:
         msg = f"{string} file can't be opened for writing"
         raise argparse.ArgumentTypeError(msg)
