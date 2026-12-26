@@ -12,3 +12,16 @@ def test_validation_leaves_no_new_file(tmp_path):
     output = tmp_path / "new.tsv"
     assert writableFile(str(output)) == str(output)
     assert not output.exists()
+
+
+def test_validation_preserves_output_symlink(tmp_path):
+    output = tmp_path / "output.tsv"
+    target = tmp_path / "counts.tsv"
+    output.symlink_to(target.name)
+    assert writableFile(str(output)) == str(output)
+    assert output.is_symlink()
+    assert not target.exists()
+
+    target.write_text("previous results")
+    assert writableFile(str(output)) == str(output)
+    assert output.read_text() == "previous results"

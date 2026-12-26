@@ -422,12 +422,14 @@ def writableFile(string):
     Simple function that tests if a given path is writable
     """
     try:
+        # Probe the target so cleanup never removes an output symlink.
+        target = os.path.realpath(string) if os.path.islink(string) else string
         try:
-            open(string, 'x').close()
+            open(target, 'x').close()
         except FileExistsError:
             os.close(os.open(string, os.O_WRONLY | os.O_APPEND))
         else:
-            os.remove(string)
+            os.remove(target)
     except Exception:
         msg = f"{string} file can't be opened for writing"
         raise argparse.ArgumentTypeError(msg)
