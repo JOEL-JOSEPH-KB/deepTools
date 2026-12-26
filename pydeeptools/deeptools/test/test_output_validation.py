@@ -25,3 +25,14 @@ def test_validation_preserves_output_symlink(tmp_path):
     target.write_text("previous results")
     assert writableFile(str(output)) == str(output)
     assert output.read_text() == "previous results"
+
+
+def test_missing_intermediate_directory(tmp_path):
+    import argparse
+    from unittest import TestCase
+
+    output = tmp_path / "output.tsv"
+    output.symlink_to("missing/../counts.tsv")
+    with TestCase().assertRaises(argparse.ArgumentTypeError):
+        writableFile(str(output))
+    assert output.is_symlink()
